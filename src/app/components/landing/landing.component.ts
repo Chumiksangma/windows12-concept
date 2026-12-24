@@ -16,6 +16,10 @@ gsap.registerPlugin(Draggable);
 export class LandingComponent implements OnInit{
 
   menuIsOpen = false
+  zeroFliperIsOpen = false
+  zeroFliperIsFlipping = false
+  zeroFliperResult = 0
+  zeroFliperHistory: number[] = []
 
   Menutl = gsap.timeline({
     defaults:{
@@ -70,6 +74,11 @@ export class LandingComponent implements OnInit{
     })
     gsap.set('#FolderBox',{
       y:50,
+      opacity:0,
+      display:'none',
+    })
+    gsap.set('#ZeroFliperBox',{
+      y:30,
       opacity:0,
       display:'none',
     })
@@ -158,6 +167,63 @@ export class LandingComponent implements OnInit{
       width:'50vw',
     })
     
+  }
+
+  openZeroFliper(){
+    this.zeroFliperIsOpen = true
+    if (this.menuIsOpen) {
+      this.Menutl.reverse()
+      this.menuIsOpen = false
+    }
+    gsap.to('#ZeroFliperBox',{
+      y:0,
+      opacity:1,
+      display:'block',
+      duration:0.45,
+      ease:'power3.out'
+    })
+    Draggable.create('#ZeroFliperBox', {
+      bounds: '.draggarea',
+      inertia: true
+    })
+  }
+
+  closeZeroFliper(){
+    gsap.to('#ZeroFliperBox',{
+      y:30,
+      opacity:0,
+      display:'none',
+      duration:0.35,
+      ease:'power3.in'
+    })
+    this.zeroFliperIsOpen = false
+  }
+
+  flipZero(){
+    if (this.zeroFliperIsFlipping) {
+      return
+    }
+    this.zeroFliperIsFlipping = true
+    gsap.to('#zeroFliperCoin',{
+      rotationY:'+=1080',
+      duration:1.1,
+      ease:'back.inOut(1.2)',
+      onComplete: () => {
+        this.zeroFliperResult = Math.random() < 0.5 ? 0 : 1
+        this.zeroFliperHistory = [this.zeroFliperResult, ...this.zeroFliperHistory].slice(0, 8)
+        gsap.set('#zeroFliperCoin', { rotationY: 0 })
+        gsap.fromTo('#zeroFliperResult', {
+          scale:0.7,
+          opacity:0
+        },{
+          scale:1,
+          opacity:1,
+          duration:0.35,
+          ease:'back.out(2)'
+        })
+        this.zeroFliperIsFlipping = false
+      }
+    })
   }
 
   isFullScreen = false
